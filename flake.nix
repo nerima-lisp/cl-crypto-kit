@@ -33,7 +33,7 @@
             runHook preInstall
             target="$out/share/common-lisp/source/cl-crypto-kit"
             mkdir -p "$target"
-            cp -r CHANGELOG.md LICENSE README.md cl-crypto-kit.asd src t "$target"/
+            cp -r LICENSE README.org cl-crypto-kit.asd src t "$target"/
             runHook postInstall
           '';
           meta = {
