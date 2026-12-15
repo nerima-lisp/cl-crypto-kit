@@ -1,7 +1,7 @@
 (in-package #:crypto-kit)
 
 (declaim (inline %gcm-mul-into)
-         (optimize (speed 3) (safety 0) (debug 0)))
+         (optimize (speed 3) (safety 1) (debug 0)))
 
 (define-condition aead-authentication-failure (error) ())
 
@@ -68,7 +68,7 @@
 
 (defun %gcm-bytes-to-words (words octets)
   (declare (type (simple-array (unsigned-byte 32) (4)) words)
-           (type (simple-array (unsigned-byte 8) (*)) octets))
+           (type (simple-array (unsigned-byte 8) (16)) octets))
   (dotimes (index 4 words)
     (let ((offset (* index 4)))
       (setf (aref words (- 3 index))
