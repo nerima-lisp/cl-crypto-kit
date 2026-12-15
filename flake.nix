@@ -3,13 +3,17 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     cl-weave = {
       url = "github:nerima-lisp/cl-weave/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, cl-weave, ... }:
+  outputs = { self, nixpkgs, cl-weave, orgsite, ... }:
     let
       systems = [ "aarch64-darwin" "x86_64-linux" ];
       checkSystems = systems ++ [ "aarch64-linux" ];
@@ -60,9 +64,7 @@
             set -o pipefail
             test_log="$TMPDIR/cl-crypto-kit-test.log"
             sbcl --version | tee "$test_log"
-            sbcl --noinform --non-interactive \
-              --eval '(require :asdf)' \
-              --eval '(asdf:test-system "cl-crypto-kit")' 2>&1 | tee -a "$test_log"
+            sbcl --noinform --script run-tests.lisp 2>&1 | tee -a "$test_log"
             grep -Eq 'cl-crypto-kit: AES-GCM disassembly assertions [1-9][0-9]* passed \((x86-64|arm64)\)' "$test_log"
             grep -Eq 'RFC HMAC [1-9][0-9]*, RFC HKDF [1-9][0-9]* vectors passed' "$test_log"
             grep -Eq 'Wycheproof X25519 [1-9][0-9]*, Ed25519 [1-9][0-9]* vectors passed' "$test_log"
@@ -73,6 +75,12 @@
         in {
           default = check;
           test = check;
+        } // pkgs.lib.optionalAttrs (builtins.hasAttr system orgsite.packages) {
+          docs = pkgs.runCommand "cl-crypto-kit-docs" {
+            nativeBuildInputs = [ orgsite.packages.${system}.default ];
+          } ''
+            orgsite build ${./docs} "$out"
+          '';
         });
       apps = forEachSystem (system: pkgs:
         let
@@ -83,9 +91,7 @@
             runtimeInputs = [ pkgs.sbcl clWeave ];
             text = ''
               export CL_SOURCE_REGISTRY="$PWD//:${sourceRegistry}"
-              sbcl --noinform --non-interactive \
-                --eval '(require :asdf)' \
-                --eval '(asdf:test-system "cl-crypto-kit")'
+              sbcl --noinform --script run-tests.lisp
             '';
           };
         in {

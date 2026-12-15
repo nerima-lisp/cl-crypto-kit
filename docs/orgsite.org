@@ -1,0 +1,6 @@
+#+TITLE: cl-crypto-kit
+#+DESCRIPTION: Pure Common Lisp cryptographic primitives for SBCL
+#+SITE_URL: https://nerima-lisp.github.io/cl-crypto-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-crypto-kit
+
+- [[file:src/index.org][Home]]

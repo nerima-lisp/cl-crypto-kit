@@ -1,0 +1,16 @@
+#+TITLE: cl-crypto-kit
+
+cl-crypto-kit provides cryptographic primitives in Common Lisp for SBCL. Public octet data uses vectors of type =(simple-array (unsigned-byte 8) (*))=.
+
+* Getting started
+From the repository root, load the system with ASDF:
+
+#+begin_src lisp
+(require :asdf)
+(asdf:load-asd (truename "cl-crypto-kit.asd"))
+(asdf:load-system "cl-crypto-kit")
+(crypto-kit:digest-hex :sha256 (make-array 0 :element-type '(unsigned-byte 8)))
+#+end_src
+
+* API and verification
+The library provides digests, HMAC, HKDF, authenticated encryption, key exchange, and signatures. Never reuse a nonce with the same authenticated-encryption key. See the [[https://github.com/nerima-lisp/cl-crypto-kit/blob/main/README.org][README]] for the API, constant-time scope, and verification commands.
